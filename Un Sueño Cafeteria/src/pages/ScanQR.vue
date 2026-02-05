@@ -233,14 +233,4 @@ export default {
   border-radius: 10px;
   margin-bottom: 12px;
 }
-
-.text-positive {
-  color: #2e7d32;
-  font-weight: 600;
-}
-
-.text-negative {
-  color: #c62828;
-  font-weight: 600;
-}
 </style>

@@ -436,8 +436,12 @@ onBeforeUnmount(() => {
 /* Header con Gradiente */
 .header-card {
   border-radius: 20px;
-  background: linear-gradient(135deg, #c62828 0%, #b71c1c 100%);
-  box-shadow: 0 8px 20px rgba(198, 40, 40, 0.3);
+  background: linear-gradient(
+    135deg,
+    var(--q-primary) 0%,
+    var(--q-secondary) 100%
+  );
+  box-shadow: 0 8px 20px rgba(216, 108, 138, 0.3);
   overflow: hidden;
   position: relative;
 }
@@ -535,22 +539,22 @@ onBeforeUnmount(() => {
 
 /* Estados de Pedido - Bordes y Acentos */
 .border-grey-6 {
-  border-left: 5px solid #757575;
+  border-left: 5px solid var(--q-grey-6);
 }
 .border-secondary {
-  border-left: 5px solid #0277bd;
+  border-left: 5px solid var(--q-secondary);
 }
 .border-warning {
-  border-left: 5px solid #f9a825;
+  border-left: 5px solid var(--q-warning);
 }
 .border-accent {
-  border-left: 5px solid #26a69a;
+  border-left: 5px solid var(--q-accent);
 }
 .border-positive {
-  border-left: 5px solid #2e7d32;
+  border-left: 5px solid var(--q-positive);
 }
 .border-negative {
-  border-left: 5px solid #b71c1c;
+  border-left: 5px solid var(--q-negative);
 }
 
 /* Transiciones de lista */

@@ -103,9 +103,9 @@ export default configure(function (ctx) {
           .use(ESLintPlugin, [{ extensions: ["js"] }]);
       },
       manifest: {
-        name: `LeadTo`,
-        short_name: `LeadTo`,
-        description: `Pagina Principal de LeadTo`,
+        name: `cafeteria-un-sueno`,
+        short_name: `cafeteria-un-sueno`,
+        description: `Pagina Principal de cafeteria-un-sueno`,
         display: "standalone",
         orientation: "portrait",
         background_color: "#ffffff",
@@ -150,7 +150,7 @@ export default configure(function (ctx) {
       bundler: "packager",
       packager: {},
       builder: {
-        appId: "leadto",
+        appId: "com.quasar.cafeteria-un-sueno",
       },
       chainWebpackMain(chain) {
         chain

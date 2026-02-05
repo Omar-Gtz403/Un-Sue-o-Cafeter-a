@@ -34,11 +34,7 @@
 </script>
 <style lang="scss" scoped>
 .error-page {
-  background: linear-gradient(
-    135deg,
-    var(--q-primary-light) 0%,
-    var(--q-body-background) 100%
-  );
+  background: linear-gradient(135deg, var(--q-primary) 0%, white 100%);
 }
 
 .error-card {

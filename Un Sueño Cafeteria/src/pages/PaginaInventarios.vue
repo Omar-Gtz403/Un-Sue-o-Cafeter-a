@@ -1,7 +1,7 @@
 <template>
   <q-page class="q-pa-md">
     <q-card class="q-pa-lg shadow-10" style="max-width: 600px; margin: auto">
-      <q-card-section class="text-h6 text-center">
+      <q-card-section class="text-h6 text-center text-primary text-weight-bold">
         Registrar Compra
       </q-card-section>
 

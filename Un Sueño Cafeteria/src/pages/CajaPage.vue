@@ -1,73 +1,121 @@
 <template>
-  <q-page class="q-pa-md">
-    <div class="bg-white p-6 rounded-xl shadow-lg max-w-3xl mx-auto">
-      <h2 class="text-2xl font-bold mb-4">Administrar Cajas</h2>
+  <q-page class="q-pa-md flex flex-center">
+    <q-card class="q-pa-lg shadow-3 full-width" style="max-width: 600px">
+      <q-card-section class="text-center">
+        <div class="text-h4 text-weight-bold text-primary q-mb-sm">
+          Administrar Cajas
+        </div>
+        <div class="text-subtitle2 text-grey-7">
+          Gestiona la apertura y cierre de cajas por usuario
+        </div>
+      </q-card-section>
+
+      <q-separator spaced />
 
       <!-- Selector de usuario -->
-      <div class="q-gutter-md flex items-center">
+      <q-card-section>
+        <div class="text-subtitle1 text-weight-medium q-mb-xs">
+          Seleccionar Usuario
+        </div>
         <q-select
           v-model="usuarioSeleccionado"
           :options="usuarios"
           option-label="nombreUsuario"
           option-value="id"
-          label="Seleccionar usuario"
+          label="Usuario"
           outlined
-          class="w-full"
+          dense
+          color="primary"
           @update:model-value="verificarCaja"
-        />
-      </div>
-
-      <q-separator spaced />
+        >
+          <template v-slot:prepend>
+            <q-icon name="person" color="primary" />
+          </template>
+        </q-select>
+      </q-card-section>
 
       <!-- Caja abierta -->
-      <div v-if="cajaAbierta">
-        <div class="q-mb-md">
-          <p>
-            <strong>Usuario:</strong> {{ usuarioSeleccionado.nombreUsuario }}
-          </p>
-          <p>
-            <strong>Fecha Apertura:</strong>
-            {{ formatearFecha(caja.fechaApertura) }}
-          </p>
-          <p><strong>Monto Inicial:</strong> ${{ caja.montoInicial }}</p>
-          <p>
-            <strong>Estado:</strong> <q-badge color="green" label="ABIERTA" />
-          </p>
+      <q-card-section v-if="cajaAbierta" class="text-center">
+        <q-banner rounded class="bg-positive text-white q-mb-md">
+          <template v-slot:avatar>
+            <q-icon name="check_circle" color="white" />
+          </template>
+          <div class="text-h6">Caja Abierta</div>
+          <div>Usuario: {{ usuarioSeleccionado.nombreUsuario }}</div>
+        </q-banner>
+
+        <div class="row q-col-gutter-md q-mb-lg text-left">
+          <div class="col-6">
+            <div class="text-caption text-grey-8">Fecha Apertura</div>
+            <div class="text-body1 text-weight-bold">
+              {{ formatearFecha(caja.fechaApertura) }}
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="text-caption text-grey-8">Monto Inicial</div>
+            <div class="text-body1 text-weight-bold text-primary">
+              ${{ caja.montoInicial }}
+            </div>
+          </div>
         </div>
 
         <q-input
           v-model="montoFinal"
-          label="Monto final"
+          label="Monto final (Cierre)"
           type="number"
           outlined
+          dense
+          color="primary"
           class="q-mb-md"
+          prefix="$"
         />
+
         <q-btn
           color="negative"
           label="Cerrar Caja"
+          icon="lock"
           class="full-width"
+          unelevated
           @click="cerrarCaja"
         />
-      </div>
+      </q-card-section>
 
       <!-- Caja cerrada / sin abrir -->
-      <div v-else>
-        <q-input
-          v-model="montoInicial"
-          label="Monto inicial"
-          type="number"
-          outlined
-          class="q-mb-md"
-        />
-        <q-btn
-          color="primary"
-          label="Abrir Caja"
-          class="full-width"
-          @click="abrirCaja"
-          :disable="!usuarioSeleccionado"
-        />
-      </div>
-    </div>
+      <q-card-section v-else>
+        <div v-if="usuarioSeleccionado" class="text-center">
+          <q-banner rounded class="bg-grey-3 text-dark q-mb-md">
+            <template v-slot:avatar>
+              <q-icon name="info" color="dark" />
+            </template>
+            La caja de este usuario está cerrada.
+          </q-banner>
+
+          <q-input
+            v-model="montoInicial"
+            label="Monto inicial"
+            type="number"
+            outlined
+            dense
+            color="primary"
+            class="q-mb-lg"
+            prefix="$"
+          />
+
+          <q-btn
+            color="primary"
+            label="Abrir Caja"
+            icon="key"
+            class="full-width"
+            unelevated
+            @click="abrirCaja"
+          />
+        </div>
+        <div v-else class="text-center text-grey-6 q-pa-md">
+          <q-icon name="arrow_upward" size="30px" />
+          <div>Selecciona un usuario para continuar</div>
+        </div>
+      </q-card-section>
+    </q-card>
   </q-page>
 </template>
 
@@ -75,6 +123,7 @@
 import { ref, onMounted } from "vue";
 import { useQuasar } from "quasar";
 import { api } from "src/boot/axios";
+
 const $q = useQuasar();
 
 // Datos del usuario logueado
@@ -106,9 +155,8 @@ const verificarCaja = async () => {
   if (!usuarioSeleccionado.value) return;
 
   try {
-    const res = await axios.get(
-      `/api/caja/estado/${usuarioSeleccionado.value.id}`
-    );
+    // Nota: en el original usaba 'axios' directamente, aqui usamos 'api'
+    const res = await api.get(`/caja/estado/${usuarioSeleccionado.value.id}`);
     if (res.data && res.data.estado === "ABIERTA") {
       cajaAbierta.value = true;
       caja.value = res.data;
@@ -124,7 +172,7 @@ const verificarCaja = async () => {
 // Abrir caja
 const abrirCaja = async () => {
   try {
-    await axios.post("/api/caja/abrir", {
+    await api.post("/caja/abrir", {
       usuarioId: usuarioSeleccionado.value.id,
       montoInicial: montoInicial.value,
     });
@@ -138,11 +186,12 @@ const abrirCaja = async () => {
 // Cerrar caja
 const cerrarCaja = async () => {
   try {
-    await axios.post("/api/caja/cerrar", {
+    await api.post("/caja/cerrar", {
       usuarioId: usuarioSeleccionado.value.id,
       montoFinal: montoFinal.value,
     });
     $q.notify({ type: "positive", message: "Caja cerrada correctamente" });
+    montoFinal.value = 0; // Reset
     verificarCaja();
   } catch (e) {
     $q.notify({ type: "negative", message: "Error al cerrar caja" });
@@ -156,7 +205,5 @@ const formatearFecha = (fecha) => {
 </script>
 
 <style scoped>
-.w-full {
-  width: 100%;
-}
+/* Sin estilos personalizados, usando solo Quasar classes */
 </style>

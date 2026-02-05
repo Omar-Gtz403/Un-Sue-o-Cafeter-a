@@ -714,8 +714,12 @@ onMounted(init);
 /* Header */
 .header-card {
   border-radius: 20px;
-  background: #b71c1c;
-  box-shadow: 0 8px 20px rgba(183, 28, 28, 0.3);
+  background: linear-gradient(
+    135deg,
+    var(--q-primary) 0%,
+    var(--q-secondary) 100%
+  );
+  box-shadow: 0 8px 20px rgba(216, 108, 138, 0.3);
   position: relative;
   overflow: hidden;
 }

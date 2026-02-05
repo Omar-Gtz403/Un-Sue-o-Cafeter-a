@@ -1,9 +1,9 @@
 {
-  "name": "leadto",
+  "name": "cafeteria-un-sueno",
   "version": "0.0.1",
-  "description": "Pagina Principal de LeadTo",
-  "productName": "LeadTo",
-  "author": "LeadTo",
+  "description": "Proyecto de ventas en linea para cafeteria un sueño",
+  "productName": "cafeteria-un-sueno",
+  "author": "Gutierrez Cristian Omar",
   "private": true,
   "scripts": {
     "lint": "eslint --ext .js,.vue ./",

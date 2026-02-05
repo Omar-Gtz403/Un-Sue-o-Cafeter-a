@@ -225,6 +225,6 @@ const crearRol = async () => {
 
 .permiso-activo {
   border-color: var(--q-primary);
-  background-color: rgba(33, 150, 243, 0.08);
+  background-color: rgba(246, 183, 198, 0.25);
 }
 </style>

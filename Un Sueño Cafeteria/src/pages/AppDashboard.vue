@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md page-background">
+  <q-page class="q-pa-md page-background text-text-color">
     <!-- 🟦 HEADER BIENVENIDA -->
     <div class="header-card q-pa-lg q-mb-lg text-white">
       <div class="row items-center justify-between">
@@ -215,10 +215,14 @@
         <q-card class="chart-card column full-height">
           <q-card-section>
             <div class="row items-center justify-between q-mb-md">
-              <div class="text-h6 text-teal">
+              <div class="text-h6 text-secondary">
                 <q-icon name="calendar_month" class="q-mr-sm" /> Mensual
               </div>
-              <q-badge color="teal-1" text-color="teal" label="Año actual" />
+              <q-badge
+                color="secondary"
+                text-color="white"
+                label="Año actual"
+              />
             </div>
             <div class="chart-container">
               <BarChart :chart-data="datosMensuales" />
@@ -232,7 +236,7 @@
         <q-card class="chart-card">
           <q-card-section>
             <div class="row items-center justify-between q-mb-md">
-              <div class="text-h6 text-purple">
+              <div class="text-h6 text-accent">
                 <q-icon name="show_chart" class="q-mr-sm" /> Comparativa vs
                 Promedio
               </div>
@@ -249,7 +253,7 @@
         <q-card class="chart-card">
           <q-card-section>
             <div class="row items-center justify-between q-mb-md wrap">
-              <div class="text-h6 text-blue q-mb-sm-none">
+              <div class="text-h6 text-secondary q-mb-sm-none">
                 <q-icon name="restaurant_menu" class="q-mr-sm" /> Top Platillos
               </div>
               <q-btn-toggle
@@ -614,7 +618,7 @@ function cargarVentasDiarias() {
       {
         label: "Ventas",
         data: labels.map((l) => map[l]),
-        backgroundColor: "#1976d2",
+        backgroundColor: "#d86c8a",
         borderRadius: 6,
       },
     ],
@@ -637,7 +641,7 @@ function cargarVentasMensuales() {
       {
         label: "Ventas Mensuales",
         data: labels.map((l) => map[l]),
-        backgroundColor: "#26a69a",
+        backgroundColor: "#d86c8a",
         borderRadius: 6,
       },
     ],
@@ -656,7 +660,7 @@ function cargarComparativa() {
       {
         label: "Mensual",
         data,
-        backgroundColor: "#26a69a",
+        backgroundColor: "#d86c8a",
         borderRadius: 6,
         order: 2,
       },
@@ -664,7 +668,7 @@ function cargarComparativa() {
         type: "line",
         label: "Promedio",
         data: data.map(() => promedio),
-        borderColor: "#ab47bc",
+        borderColor: "#c9a24d",
         backgroundColor: "transparent",
         borderWidth: 2,
         borderDash: [5, 5],
@@ -714,7 +718,7 @@ async function cargarPlatillos() {
       {
         label: "Platillos",
         data: top.map((t) => t[1]),
-        backgroundColor: "#42a5f5",
+        backgroundColor: "#c9a24d",
         borderRadius: 6,
       },
     ],
@@ -734,17 +738,21 @@ onMounted(async () => {
 });
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .page-background {
-  background-color: #f8f9fa;
+  background-color: var(--q-grey-1);
   min-height: 100vh;
 }
 
 /* Header Gradient */
 .header-card {
   border-radius: 24px;
-  background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);
-  box-shadow: 0 10px 30px rgba(13, 71, 161, 0.3);
+  background: linear-gradient(
+    135deg,
+    var(--q-primary) 0%,
+    var(--q-secondary) 100%
+  );
+  box-shadow: 0 10px 30px rgba(216, 108, 138, 0.3);
   position: relative;
   overflow: hidden;
 }

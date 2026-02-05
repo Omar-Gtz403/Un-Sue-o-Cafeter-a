@@ -1,76 +1,82 @@
 <template>
-  <q-page class="login-page flex flex-center q-pa-md">
-    <q-inner-loading
-      :showing="loading"
-      label="Iniciando sesión..."
-      label-class="text-primary"
+  <q-page class="login-page row items-stretch">
+    <!-- LEFT PANEL: Brand Visual -->
+    <div
+      class="col-12 col-md-6 bg-primary flex flex-center relative-position overflow-hidden"
     >
-      <q-spinner-gears size="48px" color="primary" />
-    </q-inner-loading>
-
-    <q-card
-      class="q-pa-lg shadow-12 full-width rounded-borders"
-      style="max-width: 420px"
-    >
-      <q-card-section class="text-center">
-        <q-avatar
-          size="80px"
-          color="primary"
-          text-color="white"
-          class="q-mx-auto q-mb-sm"
-        >
-          <q-icon name="person" size="48px" />
+      <div class="absolute-full pattern-overlay"></div>
+      <div class="z-top text-center q-pa-xl text-white">
+        <q-avatar size="120px" class="q-mb-md shadow-lg bg-white">
+          <img src="../assets/logo.jpg" class="padding-small" />
         </q-avatar>
-
-        <div class="text-h5 text-primary text-weight-bold q-mt-sm">
-          Bienvenido
+        <div class="text-h3 text-weight-bold q-mb-xs">Un Sueño</div>
+        <div class="text-h6 text-weight-regular opacity-80">
+          Cafetería & Restaurante
         </div>
-        <div class="text-subtitle2 text-secondary">
-          Inicia sesión para continuar
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: Login Form -->
+    <div
+      class="col-12 col-md-6 bg-white column justify-center items-center q-pa-xl"
+    >
+      <div class="full-width" style="max-width: 400px">
+        <div class="q-mb-xl">
+          <h1 class="text-h4 text-weight-bold q-mb-sm text-dark">Bienvenido</h1>
+          <p class="text-grey-7">
+            Ingresa tus credenciales para acceder al sistema.
+          </p>
         </div>
-      </q-card-section>
 
-      <q-separator spaced />
+        <q-form @submit.prevent="login" class="q-gutter-y-md">
+          <q-input
+            v-model="credenciales.nombreUsuario"
+            outlined
+            label="Usuario"
+            class="premium-input"
+            bg-color="grey-1"
+            :disable="loading"
+          >
+            <template v-slot:prepend>
+              <q-icon name="person" class="text-grey-5" />
+            </template>
+          </q-input>
 
-      <q-form @submit.prevent="login" class="q-gutter-md">
-        <q-input
-          v-model="credenciales.nombreUsuario"
-          filled
-          dense
-          autofocus
-          label="Usuario"
-          color="primary"
-          prepend-icon="person"
-          :disable="loading"
-        />
+          <q-input
+            v-model="credenciales.password"
+            outlined
+            type="password"
+            label="Contraseña"
+            class="premium-input"
+            bg-color="grey-1"
+            :disable="loading"
+          >
+            <template v-slot:prepend>
+              <q-icon name="lock" class="text-grey-5" />
+            </template>
+          </q-input>
 
-        <q-input
-          v-model="credenciales.password"
-          filled
-          dense
-          type="password"
-          label="Contraseña"
-          color="primary"
-          prepend-icon="lock"
-          :disable="loading"
-        />
+          <div class="row items-center justify-between q-mt-md">
+            <!-- Placeholder for "Forgot password" or similar if needed -->
+            <q-space />
+          </div>
 
-        <q-btn
-          type="submit"
-          label="Iniciar sesión"
-          icon="login"
-          color="primary"
-          class="full-width q-mt-sm"
-          unelevated
-          :loading="loading"
-        />
-      </q-form>
+          <q-btn
+            type="submit"
+            label="Iniciar Sesión"
+            color="primary"
+            class="full-width q-py-md text-weight-bold shadow-lg"
+            unelevated
+            rounded
+            :loading="loading"
+          />
+        </q-form>
 
-      <q-card-section class="text-center text-caption text-grey-7 q-pt-md">
-        © {{ new Date().getFullYear() }} Solo Veracruz Es Bello · Todos los
-        derechos reservados
-      </q-card-section>
-    </q-card>
+        <div class="text-center q-mt-xl text-caption text-grey-5">
+          © {{ new Date().getFullYear() }} Un Sueño v2.0
+        </div>
+      </div>
+    </div>
   </q-page>
 </template>
 
@@ -86,13 +92,14 @@ const loading = ref(false);
 const credenciales = ref({
   nombreUsuario: "",
   password: "",
+  // Default values for quick testing if needed, or keep empty
 });
 
 const login = async () => {
   if (!credenciales.value.nombreUsuario || !credenciales.value.password) {
     Notify.create({
       type: "warning",
-      message: "Completa todos los campos",
+      message: "Por favor ingresa usuario y contraseña",
       position: "top",
     });
     return;
@@ -107,7 +114,7 @@ const login = async () => {
 
     Notify.create({
       type: "positive",
-      message: `¡Bienvenido ${data.nombreUsuario}!`,
+      message: `¡Hola de nuevo, ${data.nombreUsuario}!`,
       position: "top",
     });
 
@@ -116,7 +123,7 @@ const login = async () => {
   } catch {
     Notify.create({
       type: "negative",
-      message: "Usuario o contraseña incorrectos",
+      message: "Credenciales incorrectas",
       position: "top",
     });
   } finally {
@@ -125,12 +132,30 @@ const login = async () => {
 };
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .login-page {
   min-height: 100vh;
 }
 
-.rounded-borders {
-  border-radius: 16px;
+.pattern-overlay {
+  background-image: radial-gradient(
+    circle farthest-corner at 10% 20%,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.05) 90%
+  );
+  background-size: 20px 20px;
+}
+
+.padding-small {
+  padding: 6px;
+}
+
+.opacity-80 {
+  opacity: 0.85;
+}
+
+// Custom input styling to override Quasar defaults slightly for a cleaner look
+:deep(.premium-input .q-field__control) {
+  border-radius: 12px;
 }
 </style>

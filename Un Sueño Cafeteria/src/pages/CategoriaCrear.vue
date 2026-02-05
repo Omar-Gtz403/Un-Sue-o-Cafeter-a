@@ -84,7 +84,7 @@
                 <div class="text-subtitle2">{{ categoria.nombre }}</div>
                 <div
                   class="text-caption"
-                  :class="categoria.activo ? 'text-green' : 'text-grey'"
+                  :class="categoria.activo ? 'text-positive' : 'text-grey'"
                 >
                   {{ categoria.activo ? "Activa" : "Pausada" }}
                 </div>
@@ -120,7 +120,7 @@
                   flat
                   round
                   :icon="categoria.activo ? 'pause_circle' : 'play_circle'"
-                  :color="categoria.activo ? 'orange' : 'green'"
+                  :color="categoria.activo ? 'warning' : 'positive'"
                   @click="toggleCategoria(categoria)"
                 />
               </q-item-section>
@@ -164,7 +164,7 @@
           <q-toggle
             v-model="categoriaEdit.activo"
             label="Activa"
-            color="green"
+            color="positive"
             class="q-mt-md"
           />
         </q-card-section>

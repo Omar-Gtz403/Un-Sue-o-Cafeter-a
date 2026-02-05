@@ -1,6 +1,5 @@
 <template>
   <q-layout view="lHh Lpr lFf" class="layout-root">
-    <!-- ================= HEADER ================= -->
     <q-header elevated class="app-header">
       <q-toolbar class="q-px-md">
         <q-btn
@@ -12,7 +11,7 @@
           @click="drawer = !drawer"
         />
 
-        <q-avatar size="42px" class="shadow-4">
+        <q-avatar size="42px" class="app-avatar">
           <img src="../assets/logo.jpg" />
         </q-avatar>
 
@@ -27,7 +26,6 @@
 
         <q-space />
 
-        <!-- ACCIONES CLIENTE -->
         <template v-if="!usuario">
           <q-btn flat round icon="restaurant_menu" @click="irA('/')" />
           <q-btn flat round icon="receipt_long" @click="irA('/status')">
@@ -37,11 +35,9 @@
       </q-toolbar>
     </q-header>
 
-    <!-- ================= DRAWER ================= -->
     <q-drawer v-model="drawer" show-if-above bordered class="app-drawer">
-      <!-- PERFIL -->
       <div class="drawer-header">
-        <q-avatar size="76px" class="shadow-6 q-mb-sm">
+        <q-avatar size="76px" class="drawer-avatar q-mb-sm">
           <img src="../assets/logo.jpg" />
         </q-avatar>
 
@@ -58,7 +54,6 @@
 
       <q-scroll-area class="drawer-scroll">
         <q-list padding>
-          <!-- ================= ADMIN ================= -->
           <template v-if="usuario && rutasRol.length">
             <div class="drawer-section">Administración</div>
 
@@ -80,7 +75,6 @@
             </q-item>
           </template>
 
-          <!-- ================= CLIENTE ================= -->
           <template v-if="!usuario">
             <div class="drawer-section">Tu pedido</div>
 
@@ -97,11 +91,12 @@
               </q-item-section>
               <q-item-section>
                 Mi pedido
-                <div class="text-caption text-grey-6">Estado y seguimiento</div>
+                <div class="text-caption text-secondary">
+                  Estado y seguimiento
+                </div>
               </q-item-section>
             </q-item>
 
-            <!-- ===== CONTEXTO DE EXPERIENCIA ===== -->
             <q-separator spaced />
 
             <div class="drawer-context q-pa-md">
@@ -110,35 +105,30 @@
               </div>
 
               <div class="row items-center q-mb-xs">
-                <q-icon
-                  name="check_circle"
-                  size="18px"
-                  color="positive"
-                  class="q-mr-sm"
-                />
-                <span class="text-caption">Preparado al momento</span>
+                <q-icon name="check_circle" size="18px" color="positive" />
+                <span class="text-caption q-ml-sm">Preparado al momento</span>
               </div>
 
               <div class="row items-center q-mb-xs">
-                <q-icon name="schedule" size="18px" class="q-mr-sm" />
-                <span class="text-caption">Tiempo estimado 15–25 min</span>
+                <q-icon name="schedule" size="18px" />
+                <span class="text-caption q-ml-sm">
+                  Tiempo estimado 15–25 min
+                </span>
               </div>
 
               <div class="row items-center">
-                <q-icon name="payments" size="18px" class="q-mr-sm" />
-                <span class="text-caption">Pago al confirmar</span>
+                <q-icon name="payments" size="18px" />
+                <span class="text-caption q-ml-sm">Pago al confirmar</span>
               </div>
             </div>
 
-            <!-- ===== MARCA SUTIL ===== -->
             <div class="drawer-brand q-pa-md text-center">
               <div class="text-caption text-secondary">
-                🌊 Solo Veracruz Es Bello
+                ☕ Cafetería Un Sueño
               </div>
             </div>
           </template>
 
-          <!-- ================= LOGOUT ================= -->
           <template v-if="usuario">
             <q-separator spaced />
             <q-item clickable v-ripple @click="cerrarSesion">
@@ -154,19 +144,18 @@
       </q-scroll-area>
     </q-drawer>
 
-    <!-- ================= CONTENIDO ================= -->
     <q-page-container>
       <router-view />
     </q-page-container>
 
-    <!-- ================= FOOTER ================= -->
     <q-footer class="app-footer">
       <div class="q-pa-sm text-caption text-center">
-        © {{ new Date().getFullYear() }} Marisquería · Solo Veracruz Es Bello
+        © {{ new Date().getFullYear() }} Cafetería Un Sueño ☕
       </div>
     </q-footer>
   </q-layout>
 </template>
+
 <script setup>
 import { ref, computed } from "vue";
 import { useRouter, useRoute } from "vue-router";
@@ -233,63 +222,100 @@ const cerrarSesion = () => {
   router.push("/login");
 };
 </script>
-<style scoped lang="sass">
 
-.layout-root
-  background: var(--q-grey-1)
+<style scoped lang="scss">
+.layout-root {
+  background: $grey-1;
+  color: $text-color;
+  font-family: $typography-font-family;
+}
 
-.app-header
-  background: var(--q-primary)
-  color: white
+/* HEADER */
 
-.header-subtitle
-  opacity: .9
+.app-header {
+  background: $grey-1;
+  border-bottom: 1px solid $grey-3;
+}
 
-.app-drawer
-  background: var(--q-grey-1)
+.app-avatar {
+  box-shadow: $shadow-sm;
+}
 
-.drawer-header
-  padding: 24px
-  text-align: center
-  background: linear-gradient(
-    180deg,
-    rgba(var(--q-secondary-rgb), .18),
-    transparent
-  )
+.header-subtitle {
+  color: $text-color-secondary;
+}
 
-.drawer-scroll
-  height: calc(100% - 220px)
+/* DRAWER */
 
-.drawer-section
-  font-size: 11px
-  font-weight: 700
-  letter-spacing: .6px
-  text-transform: uppercase
-  margin: 18px 16px 8px
-  color: var(--q-text-color-secondary)
+.app-drawer {
+  background: $grey-1;
+  border-right: 1px solid $grey-3;
+}
 
-.drawer-context
-  background: rgba(var(--q-secondary-rgb), .08)
-  border-radius: var(--q-border-radius)
+.drawer-header {
+  padding: 24px;
+  text-align: center;
+  background: rgba($primary, 0.12);
+}
 
-.drawer-brand
-  opacity: .75
+.drawer-avatar {
+  box-shadow: $shadow-md;
+}
 
-.q-item
-  border-radius: var(--q-border-radius)
-  margin: 6px 10px
-  transition: all .2s ease
+.drawer-scroll {
+  height: calc(100% - 220px);
+}
 
-.q-item:hover
-  background: rgba(var(--q-secondary-rgb), .10)
-  transform: translateX(4px)
+.drawer-section {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 24px 16px 8px;
+  color: $text-color-secondary;
+}
 
-.item-activo
-  background: rgba(var(--q-primary-rgb), .18)
-  color: var(--q-primary)
-  font-weight: 600
+/* ITEMS */
 
-.app-footer
-  background: var(--q-primary)
-  color: white
+.q-item {
+  border-radius: 14px;
+  margin: 4px 8px;
+  color: $text-color-secondary;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.q-item:hover {
+  background: $grey-2;
+  color: $dark;
+  transform: translateX(4px);
+}
+
+.item-activo {
+  background: rgba($primary, 0.18) !important;
+  color: $secondary !important;
+  font-weight: 600;
+
+  .q-icon {
+    color: $secondary;
+  }
+}
+
+/* CONTEXT */
+
+.drawer-context {
+  background: rgba($primary, 0.12);
+  border-radius: 16px;
+}
+
+.drawer-brand {
+  opacity: 0.75;
+}
+
+/* FOOTER */
+
+.app-footer {
+  background: $grey-1;
+  border-top: 1px solid $grey-3;
+  color: $text-color-secondary;
+}
 </style>

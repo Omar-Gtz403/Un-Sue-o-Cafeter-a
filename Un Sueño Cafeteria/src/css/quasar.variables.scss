@@ -1,116 +1,52 @@
-// Quasar SCSS Variables - Tema Marisquería
+// Quasar SCSS Variables - Tema Premium Un Sueño
 // --------------------------------------
 
 // ----------------------
-// Colores principales
+// Brand Colors (Elevated Palette)
 // ----------------------
-$primary: #c62828; // rojo coral (logo / llamadas a la acción)
-$secondary: #0277bd; // azul océano
-$accent: #26a69a; // verde agua / frescura marina
+$primary: #e6a4b4; // Refined soft pink - Elegant & welcoming
+$primary-dark: #d68c9c; // Deeper shade for hover/active
+$secondary: #8e5a73; // Deep mauve - sophisticated contrast
+$accent: #d4af37; // Classic Gold - Luxury accents
 
 // ----------------------
-// Fondos y modo oscuro
+// Neutrals & Backgrounds
 // ----------------------
-$dark: #0d1b2a; // azul marino profundo
-$dark-page: #081521; // fondo oscuro elegante
-$grey-1: #fdfefe; // blanco limpio (fondo general)
-$grey-2: #eef6f8; // tarjetas / secciones
-$grey-3: #d7eef3; // separadores suaves
+$dark: #2c2426; // Warm charcoal - Softer than pure black
+$dark-page: #1f191b; // Deep background for dark mode
+$grey-1: #fafafa; // Ultra clean white-smoke background
+$grey-2: #f5f0f2; // Very subtle pink-tinted grey for sections
+$grey-3: #ebe0e3; // Borders/Separators
+$text-color: #3d3235; // Dark warm grey for primary text
+$text-color-secondary: #75686b; // Muted warm grey
 
 // ----------------------
-// Mensajes y estados
+// Functional Colors
 // ----------------------
-$positive: #2e7d32; // verde éxito
-$negative: #b71c1c; // rojo error
-$info: #0288d1; // azul info
-$warning: #f9a825; // amarillo advertencia
+$positive: #6b9e78; // Muted Sage Green
+$negative: #c85a5a; // Muted Terra-cotta Red
+$info: #8faac2; // Muted Slate Blue
+$warning: #e3b063; // Warm Amber
 
 // ----------------------
-// Tipografía
+// Shadows (Premium Dept)
 // ----------------------
-$text-color: #102a43; // azul grisáceo (legible y elegante)
-$text-color-secondary: #486581; // subtítulos
+$shadow-sm: 0 2px 8px rgba(44, 36, 38, 0.04);
+$shadow-md: 0 8px 24px rgba(44, 36, 38, 0.08);
+$shadow-lg: 0 16px 48px rgba(44, 36, 38, 0.12);
+$shadow-card: 0 10px 30px -10px rgba(142, 90, 115, 0.15); // Tinted shadow
 
 // ----------------------
-// Bordes y tarjetas
+// Typography & Shapes
 // ----------------------
-$border-radius: 14px;
-$card-box-shadow: 0 6px 18px rgba(2, 119, 189, 0.15);
-$card-hover-box-shadow: 0 10px 28px rgba(2, 119, 189, 0.25);
-
-// ----------------------
-// Botones
-// ----------------------
-$btn-border-radius: 14px;
-$btn-padding: 10px 22px;
-$btn-box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-$btn-hover-box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-
-// Colores para botones
-$btn-primary-color: $primary;
-$btn-secondary-color: $secondary;
-$btn-positive-color: $positive;
-$btn-negative-color: $negative;
-
-// Hover y focus
-$hover-opacity: 0.9;
-$active-opacity: 0.8;
-
-// ----------------------
-// Gradientes
-// ----------------------
-$primary-gradient: linear-gradient(
-  135deg,
-  #b71c1c 0%,
-  #c62828 50%,
-  #0277bd 100%
-);
-
-$secondary-gradient: linear-gradient(135deg, #0277bd 0%, #26a69a 100%);
-
-// ----------------------
-// Badges y etiquetas
-// ----------------------
-$badge-color: $accent;
-$badge-text-color: #ffffff;
-
-// ----------------------
-// Toolbar
-// ----------------------
-$toolbar-background: $primary;
-$toolbar-text-color: #ffffff;
-$toolbar-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
-
-// ----------------------
-// Inputs
-// ----------------------
+$typography-font-family: "Inter", "-apple-system", "Helvetica Neue", Helvetica,
+  Arial, sans-serif;
+$button-border-radius: 12px;
+$card-border-radius: 20px;
 $input-border-radius: 12px;
-$input-focus-color: $secondary;
-$input-background: $grey-2;
-$input-text-color: $text-color;
 
 // ----------------------
-// Timeline (estatus de pedido)
+// Component Overrides
 // ----------------------
-$timeline-line-color: $secondary;
-$timeline-dot-color: $primary;
-$timeline-dot-size: 14px;
-$timeline-dot-border-color: $accent;
-$timeline-entry-title-color: $text-color;
-$timeline-entry-subtitle-color: $text-color-secondary;
-
-// ----------------------
-// Notificaciones
-// ----------------------
-$notify-color: $secondary;
-$notify-text-color: #ffffff;
-$notify-positive-color: $positive;
-$notify-negative-color: $negative;
-$notify-info-color: $info;
-$notify-warning-color: $warning;
-
-// ----------------------
-// Otros ajustes globales
-// ----------------------
-$body-background: $grey-1;
-$body-text-color: $text-color;
+$card-shadow: $shadow-card;
+$button-shadow: $shadow-sm;
