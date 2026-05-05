@@ -1,6 +1,9 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.ProductoUpdateDTO;
+import com.example.demo.entity.Categoria;
 import com.example.demo.entity.Producto;
+import com.example.demo.repository.CategoriaRepository;
 import com.example.demo.repository.ProductoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -23,13 +26,18 @@ public class ProductoController {
 
     private static final String UPLOAD_DIR = "/var/www/comandasleadto/uploads";
     private static final String BASE_URL = "https://comandasleadto.duckdns.org/uploads/";
-
-    private final ProductoRepository productoRepository;
+    private final CategoriaRepository categoriaRepository;
 
     @Autowired
-    public ProductoController(ProductoRepository productoRepository) {
+    public ProductoController(
+            ProductoRepository productoRepository,
+            CategoriaRepository categoriaRepository) {
         this.productoRepository = productoRepository;
+        this.categoriaRepository = categoriaRepository;
     }
+    private final ProductoRepository productoRepository;
+
+  
 
     private void eliminarImagenAnterior(String urlImagen) {
         if (urlImagen != null && !urlImagen.isEmpty()) {
@@ -92,38 +100,51 @@ public class ProductoController {
     }
 
     @PutMapping("/{codigo}")
-    public ResponseEntity<Producto> update(@PathVariable String codigo, @RequestBody Producto productoDetails) {
-        return productoRepository.findById(codigo).map(producto -> {
+    public ResponseEntity<Producto> update(
+            @PathVariable String codigo,
+            @RequestBody ProductoUpdateDTO dto) {
 
-            // Eliminar imagen anterior si se cambia
-            if (producto.getImg() != null &&
-                productoDetails.getImg() != null &&
-                !producto.getImg().equals(productoDetails.getImg())) {
-                eliminarImagenAnterior(producto.getImg());
-            }
+        Producto producto = productoRepository.findById(codigo)
+                .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
 
-            producto.setNombreProducto(productoDetails.getNombreProducto());
-            producto.setProveedor(productoDetails.getProveedor());
-            producto.setDescripcion(productoDetails.getDescripcion());
-            producto.setPrecioCompra(productoDetails.getPrecioCompra());
-            producto.setPrecioVenta(productoDetails.getPrecioVenta());
-            producto.setStockMin(productoDetails.getStockMin());
-            producto.setStockMax(productoDetails.getStockMax());
-            producto.setCaducidad(productoDetails.getCaducidad());
-            producto.setCantidadExistente(productoDetails.getCantidadExistente());
+        if (dto.getNombreProducto() != null)
+            producto.setNombreProducto(dto.getNombreProducto());
 
-            if (productoDetails.getImg() != null && !productoDetails.getImg().isEmpty()) {
-                producto.setImg(productoDetails.getImg());
-            }
+        if (dto.getProveedor() != null)
+            producto.setProveedor(dto.getProveedor());
 
-            producto.setCategoria(productoDetails.getCategoria());
+        if (dto.getDescripcion() != null)
+            producto.setDescripcion(dto.getDescripcion());
 
-            // Si el frontend no envía activo, mantener el actual
-            producto.setActivo(productoDetails.getActivo() != null ? productoDetails.getActivo() : producto.getActivo());
+        if (dto.getPrecioCompra() != null)
+            producto.setPrecioCompra(dto.getPrecioCompra().floatValue()); // 🔥 CONVERSIÓN
 
-            return ResponseEntity.ok(productoRepository.save(producto));
-        }).orElse(ResponseEntity.notFound().build());
+        if (dto.getPrecioVenta() != null)
+            producto.setPrecioVenta(dto.getPrecioVenta().floatValue()); // 🔥 CONVERSIÓN
+
+        if (dto.getCantidadExistente() != null)
+            producto.setCantidadExistente(dto.getCantidadExistente().floatValue()); // 🔥 CONVERSIÓN
+
+        if (dto.getActivo() != null)
+            producto.setActivo(dto.getActivo());
+
+        if (dto.getImg() != null && !dto.getImg().isEmpty()) {
+            eliminarImagenAnterior(producto.getImg());
+            producto.setImg(dto.getImg());
+        }
+
+        if (dto.getCaducidad() != null)
+            producto.setCaducidad(dto.getCaducidad().toString()); // LocalDate → String
+
+        if (dto.getCategoriaId() != null) {
+            Categoria categoria = categoriaRepository.findById(dto.getCategoriaId())
+                    .orElseThrow(() -> new RuntimeException("Categoría no encontrada"));
+            producto.setCategoria(categoria);
+        }
+
+        return ResponseEntity.ok(productoRepository.save(producto));
     }
+
 
     @DeleteMapping("/{codigo}")
     public ResponseEntity<?> delete(@PathVariable String codigo) {
@@ -133,4 +154,6 @@ public class ProductoController {
             return ResponseEntity.noContent().build();
         }).orElse(ResponseEntity.notFound().build());
     }
+    
+    
 }

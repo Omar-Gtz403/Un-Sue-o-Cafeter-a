@@ -13,10 +13,10 @@
             </q-inner-loading>
 
             <q-card-section class="q-pa-lg">
+              <!-- Información Básica -->
               <div class="text-h6 text-primary q-mb-md">
                 <q-icon name="info" class="q-mr-sm" /> Información Básica
               </div>
-
               <div class="row q-col-gutter-md">
                 <div class="col-12 col-sm-6">
                   <q-input
@@ -36,7 +36,7 @@
                 <div class="col-12 col-sm-6">
                   <q-input
                     v-model="producto.nombreProducto"
-                    label="Nombre del Producto *"
+                    label="Nombre del Platillo *"
                     outlined
                     dense
                     rounded
@@ -109,16 +109,15 @@
 
               <q-separator class="q-my-lg" />
 
+              <!-- Precios -->
               <div class="text-h6 text-primary q-mb-md">
-                <q-icon name="payments" class="q-mr-sm" /> Precios y Stock
+                <q-icon name="payments" class="q-mr-sm" /> Precios
               </div>
-
               <div class="row q-col-gutter-md">
                 <div class="col-6 col-md-3">
                   <q-input
-                    v-model.number="producto.precioCompra"
-                    type="number"
-                    label="P. Compra *"
+                    v-model="producto.precioCompra"
+                    label="P. Compra"
                     outlined
                     dense
                     rounded
@@ -126,13 +125,13 @@
                     prefix="$"
                     :error="!!errors.precioCompra"
                     :error-message="errors.precioCompra"
+                    @blur="formatearPrecio('compra')"
                   />
                 </div>
 
                 <div class="col-6 col-md-3">
                   <q-input
-                    v-model.number="producto.precioVenta"
-                    type="number"
+                    v-model="producto.precioVenta"
                     label="P. Venta *"
                     outlined
                     dense
@@ -141,89 +140,17 @@
                     prefix="$"
                     :error="!!errors.precioVenta"
                     :error-message="errors.precioVenta"
+                    @blur="formatearPrecio('venta')"
                   />
-                </div>
-
-                <div class="col-6 col-md-3">
-                  <q-input
-                    v-model.number="producto.stockMin"
-                    type="number"
-                    label="Min *"
-                    outlined
-                    dense
-                    rounded
-                    bg-color="grey-1"
-                    :error="!!errors.stockMin"
-                    :error-message="errors.stockMin"
-                  >
-                    <template v-slot:prepend>
-                      <q-icon name="trending_down" size="xs" />
-                    </template>
-                  </q-input>
-                </div>
-
-                <div class="col-6 col-md-3">
-                  <q-input
-                    v-model.number="producto.stockMax"
-                    type="number"
-                    label="Max *"
-                    outlined
-                    dense
-                    rounded
-                    bg-color="grey-1"
-                    :error="!!errors.stockMax"
-                    :error-message="errors.stockMax"
-                  >
-                    <template v-slot:prepend>
-                      <q-icon name="trending_up" size="xs" />
-                    </template>
-                  </q-input>
-                </div>
-
-                <div class="col-12 col-sm-6">
-                  <q-input
-                    v-model="producto.caducidad"
-                    label="Caducidad"
-                    outlined
-                    dense
-                    rounded
-                    bg-color="grey-1"
-                    readonly
-                  >
-                    <template v-slot:prepend>
-                      <q-icon name="event" class="cursor-pointer">
-                        <q-popup-proxy
-                          cover
-                          transition-show="scale"
-                          transition-hide="scale"
-                        >
-                          <q-date
-                            v-model="producto.caducidad"
-                            mask="YYYY-MM-DD"
-                            color="primary"
-                          >
-                            <div class="row items-center justify-end">
-                              <q-btn
-                                v-close-popup
-                                label="Cerrar"
-                                color="primary"
-                                flat
-                              />
-                            </div>
-                          </q-date>
-                        </q-popup-proxy>
-                      </q-icon>
-                    </template>
-                  </q-input>
                 </div>
               </div>
 
               <q-separator class="q-my-lg" />
 
+              <!-- Multimedia -->
               <div class="text-h6 text-primary q-mb-md">
                 <q-icon name="image" class="q-mr-sm" /> Multimedia
               </div>
-
               <div class="row q-col-gutter-md">
                 <div class="col-12">
                   <q-file
@@ -241,6 +168,7 @@
                     </template>
                   </q-file>
                 </div>
+
                 <div class="col-12">
                   <q-input
                     v-model="producto.imgUrl"
@@ -268,7 +196,7 @@
                 class="q-mr-sm"
               />
               <q-btn
-                label="Guardar Producto"
+                label="Guardar Platillo"
                 type="submit"
                 color="primary"
                 icon="save"
@@ -320,6 +248,18 @@ export default {
       stockMax: "",
       categoriaId: "",
     });
+    const formatearPrecio = (campo) => {
+      let valor = parseFloat(
+        producto.value[
+          `precio${campo.charAt(0).toUpperCase() + campo.slice(1)}`
+        ]
+      );
+      if (isNaN(valor) || valor <= 0) valor = 0;
+      // Forzamos dos decimales, pero si es entero queda .00
+      producto.value[
+        `precio${campo.charAt(0).toUpperCase() + campo.slice(1)}`
+      ] = valor.toFixed(2);
+    };
 
     const cargarCategorias = async () => {
       try {
@@ -406,17 +346,27 @@ export default {
           if (subida) urlImagen = subida;
         }
 
-        await api.post("/productos", {
+        // 🔥 Aquí buscamos la categoría completa
+        const categoriaSeleccionada = categorias.value.find(
+          (c) => c.id === producto.value.categoriaId
+        );
+
+        const payload = {
           ...producto.value,
           img: urlImagen,
-          categoria: producto.value.categoriaId,
-        });
+          categoria: categoriaSeleccionada, // enviamos el objeto completo
+          caducidad: "2099-12-31",
+          stockMin: 1,
+          stockMax: 1000000,
+          cantidadExistente: 1000000,
+        };
+
+        await api.post("/productos", payload);
 
         $q.notify({
           type: "positive",
           message: "Producto registrado con éxito",
         });
-
         resetForm();
       } catch {
         $q.notify({
@@ -454,6 +404,7 @@ export default {
       loading,
       registrarProducto,
       resetForm,
+      formatearPrecio,
     };
   },
 };
@@ -464,42 +415,9 @@ export default {
   background-color: #f8f9fa;
   min-height: 100vh;
 }
-
-/* Header Gradient */
-.header-card {
-  border-radius: 20px;
-  background: linear-gradient(
-    135deg,
-    var(--q-primary) 0%,
-    var(--q-secondary) 100%
-  );
-  box-shadow: 0 8px 20px rgba(216, 108, 138, 0.3);
-  position: relative;
-  overflow: hidden;
-}
-
-.header-card::before {
-  content: "";
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 255, 255, 0.1) 0%,
-    transparent 60%
-  );
-  transform: rotate(30deg);
-  pointer-events: none;
-}
-
-/* Form Card */
 .form-card {
   border-radius: 24px;
-  border: none;
   background: white;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-  overflow: hidden;
 }
 </style>

@@ -1,5 +1,13 @@
 <template>
   <q-page class="login-page flex flex-center q-pa-md">
+    <!-- LOADING -->
+    <q-inner-loading :showing="loading" class="z-top">
+      <q-spinner color="primary" size="60px" />
+      <div class="text-primary q-mt-md text-weight-bold">
+        Verificando pedido...
+      </div>
+    </q-inner-loading>
+
     <!-- CARD PRINCIPAL -->
     <q-card
       v-if="folioValido"
@@ -69,6 +77,7 @@ export default {
     const folio = ref(route.query.folio || null);
     const total = ref(0);
     const folioValido = ref(false);
+    const loading = ref(true);
 
     const usuario = JSON.parse(localStorage.getItem("usuario"));
     const puedePagarEfectivo =
@@ -78,6 +87,7 @@ export default {
        CARGAR VENTA
     =============================== */
     const cargarPedido = async () => {
+      loading.value = true;
       try {
         const res = await api.get(`/ventas/folio/${folio.value}`);
 
@@ -89,6 +99,8 @@ export default {
         }
       } catch {
         folioValido.value = false;
+      } finally {
+        loading.value = false;
       }
     };
 
@@ -228,6 +240,7 @@ export default {
       folio,
       total,
       folioValido,
+      loading,
       puedePagarEfectivo,
       pagarEfectivo,
     };

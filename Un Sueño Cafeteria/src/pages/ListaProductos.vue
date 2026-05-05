@@ -640,12 +640,17 @@ const actualizarProducto = async () => {
       (stockIncremento.value || 0);
 
     await api.put(`/productos/${productoEditar.value.codigoBarras}`, {
-      ...productoEditar.value,
+      codigoBarras: productoEditar.value.codigoBarras,
+      nombreProducto: productoEditar.value.nombreProducto,
+      proveedor: productoEditar.value.proveedor,
+      descripcion: productoEditar.value.descripcion,
+      precioCompra: productoEditar.value.precioCompra,
+      precioVenta: productoEditar.value.precioVenta,
       cantidadExistente: nuevoStock,
+      activo: productoEditar.value.activo,
       img,
-      categoria: {
-        id: productoEditar.value.categoria?.id,
-      },
+      categoriaId: productoEditar.value.categoria?.id,
+      caducidad: productoEditar.value.caducidad, // 🔥 CLAVE
     });
 
     $q.notify({ type: "positive", message: "Producto actualizado" });
@@ -662,11 +667,9 @@ const toggleActivo = async (row) => {
   try {
     // Optimistic UI update could be done here, but usually safer to wait
     await api.put(`/productos/${row.codigoBarras}`, {
-      ...row,
+      codigoBarras: row.codigoBarras,
       activo: !row.activo,
-      categoria: {
-        id: row.categoria?.id,
-      },
+      categoriaId: row.categoria?.id,
     });
 
     row.activo = !row.activo; // update local

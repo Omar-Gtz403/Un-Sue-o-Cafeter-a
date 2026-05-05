@@ -7,7 +7,7 @@
           dense
           round
           icon="menu"
-          class="q-mr-sm"
+          class="q-mr-sm text-secondary"
           @click="drawer = !drawer"
         />
 
@@ -16,9 +16,10 @@
         </q-avatar>
 
         <q-toolbar-title class="q-ml-sm">
-          <div class="text-weight-bold text-subtitle1">
+          <div class="text-weight-bold text-subtitle1 text-secondary">
             {{ tituloPagina }}
           </div>
+
           <div class="text-caption header-subtitle">
             {{ subtitulo }}
           </div>
@@ -27,8 +28,20 @@
         <q-space />
 
         <template v-if="!usuario">
-          <q-btn flat round icon="restaurant_menu" @click="irA('/')" />
-          <q-btn flat round icon="receipt_long" @click="irA('/status')">
+          <q-btn
+            flat
+            round
+            icon="restaurant_menu"
+            class="text-secondary"
+            @click="irA('/')"
+          />
+          <q-btn
+            flat
+            round
+            icon="receipt_long"
+            class="text-secondary"
+            @click="irA('/status')"
+          >
             <q-badge v-if="pedidoActivo" color="negative" floating rounded />
           </q-btn>
         </template>
@@ -78,14 +91,26 @@
           <template v-if="!usuario">
             <div class="drawer-section">Tu pedido</div>
 
-            <q-item clickable v-ripple @click="irA('/')">
+            <q-item
+              clickable
+              v-ripple
+              :active="route.path === '/'"
+              active-class="item-activo"
+              @click="irA('/')"
+            >
               <q-item-section avatar>
                 <q-icon name="restaurant_menu" />
               </q-item-section>
               <q-item-section>Menú</q-item-section>
             </q-item>
 
-            <q-item clickable v-ripple @click="irA('/status')">
+            <q-item
+              clickable
+              v-ripple
+              :active="route.path === '/status'"
+              active-class="item-activo"
+              @click="irA('/status')"
+            >
               <q-item-section avatar>
                 <q-icon name="receipt_long" />
               </q-item-section>
@@ -118,7 +143,7 @@
 
               <div class="row items-center">
                 <q-icon name="payments" size="18px" />
-                <span class="text-caption q-ml-sm">Pago al confirmar</span>
+                <span class="text-caption q-ml-sm">Pago 100% en línea</span>
               </div>
             </div>
 
@@ -250,6 +275,7 @@ const cerrarSesion = () => {
 .app-drawer {
   background: $grey-1;
   border-right: 1px solid $grey-3;
+  z-index: 500 !important;
 }
 
 .drawer-header {

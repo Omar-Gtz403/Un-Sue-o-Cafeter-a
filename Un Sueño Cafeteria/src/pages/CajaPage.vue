@@ -1,5 +1,13 @@
 <template>
   <q-page class="q-pa-md flex flex-center">
+    <!-- LOADING -->
+    <q-inner-loading :showing="loading" class="z-top">
+      <q-spinner color="primary" size="60px" />
+      <div class="text-primary q-mt-md text-weight-bold">
+        Cargando usuarios...
+      </div>
+    </q-inner-loading>
+
     <q-card class="q-pa-lg shadow-3 full-width" style="max-width: 600px">
       <q-card-section class="text-center">
         <div class="text-h4 text-weight-bold text-primary q-mb-sm">
@@ -131,6 +139,7 @@ const usuarioLogueado = JSON.parse(localStorage.getItem("usuario"));
 
 // Variables reactivas
 const usuarios = ref([]);
+const loading = ref(true);
 const usuarioSeleccionado = ref(null);
 const caja = ref({});
 const cajaAbierta = ref(false);
@@ -142,11 +151,14 @@ onMounted(() => {
 });
 
 const obtenerUsuarios = async () => {
+  loading.value = true;
   try {
     const res = await api.get("/usuarios");
     usuarios.value = res.data;
   } catch (e) {
     $q.notify({ type: "negative", message: "Error al obtener usuarios" });
+  } finally {
+    loading.value = false;
   }
 };
 

@@ -1,15 +1,18 @@
 <template>
   <q-page class="q-pa-md page-background relative-position">
-    <!-- 🔄 CARGA SOLO INICIAL -->
-    <q-inner-loading :showing="loading" class="z-top">
-      <q-spinner-cube size="60px" color="primary" />
-      <div class="q-mt-md text-primary text-weight-bold">
-        Cargando pedidos...
+    <!-- 🔄 SKELETON LOADERS -->
+    <div v-show="loading" class="row q-col-gutter-md q-mb-lg">
+      <div
+        v-for="i in 6"
+        :key="`kpi-${i}`"
+        class="col-12 col-sm-6 col-md-4 col-lg-2"
+      >
+        <q-skeleton type="rect" height="80px" class="rounded-borders" />
       </div>
-    </q-inner-loading>
+    </div>
 
     <!-- 🟦 HEADER -->
-    <div class="header-card q-pa-md q-mb-xl text-white">
+    <div class="header-card q-pa-md q-mb-lg text-white" v-show="!loading">
       <div class="row items-center justify-between">
         <div class="row items-center q-gutter-md">
           <div class="bg-white q-pa-sm rounded-borders">
@@ -17,7 +20,7 @@
           </div>
 
           <div>
-            <div class="text-h5 text-weight-bold">Tablero de Pedidos</div>
+            <div class="text-h5 text-weight-bold">📋 Tablero de Pedidos</div>
             <div class="text-caption text-grey-3">Gestión en tiempo real</div>
           </div>
         </div>
@@ -36,8 +39,7 @@
     </div>
 
     <!-- 📊 KPIS -->
-    <!-- Movemos los KPIs un poco hacia arriba para que se superpongan al header (efecto dashboard) -->
-    <div class="row q-col-gutter-md q-mb-lg" style="margin-top: -40px">
+    <div class="row q-col-gutter-md q-mb-lg" v-show="!loading">
       <div
         v-for="kpi in kpis"
         :key="kpi.label"
@@ -68,7 +70,7 @@
     </div>
 
     <!-- 🧭 FILTROS -->
-    <q-card class="filters-card q-pa-sm q-mb-lg">
+    <q-card class="filters-card q-pa-sm q-mb-lg" v-show="!loading">
       <div class="row items-center justify-between q-col-gutter-sm">
         <div class="col-12 col-md-auto">
           <q-tabs
@@ -97,7 +99,7 @@
             rounded
             debounce="300"
             placeholder="Buscar..."
-            class="search-input col-12 col-sm-6"
+            class="search-input col-12 col-sm-6 col-md-4"
             bg-color="grey-1"
           >
             <template #prepend>
@@ -125,113 +127,142 @@
       </div>
     </q-card>
 
-    <!-- 📦 PEDIDOS -->
-    <transition-group
-      appear
-      enter-active-class="animated fadeIn"
-      leave-active-class="animated fadeOut"
-      tag="div"
+    <!-- 📦 PEDIDOS: Grid Responsivo -->
+    <div
+      v-if="!loading && pedidosFiltrados.length > 0"
       class="row q-col-gutter-md"
     >
-      <div
-        v-for="pedido in pedidosFiltrados"
-        :key="pedido.folio"
-        class="col-12 col-sm-6 col-md-4 col-lg-3"
-      >
-        <q-card
-          class="pedido-card full-height column"
-          :class="getBorderClass(pedido.status)"
-        >
-          <!-- Encabezado Tarjeta -->
-          <div class="pedido-header row justify-between items-start">
-            <div>
-              <div class="text-h6 text-weight-bold text-dark">
-                #{{ pedido.folio }}
+      <template v-for="pedido in pedidosPaginados" :key="pedido.folio">
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+          <q-card
+            class="pedido-card full-height column"
+            :class="getBorderClass(pedido.status)"
+          >
+            <!-- Encabezado Tarjeta -->
+            <div class="pedido-header row justify-between items-start">
+              <div>
+                <div class="text-h6 text-weight-bold text-dark">
+                  #{{ pedido.folio }}
+                </div>
+                <div class="text-caption text-grey-6">
+                  {{ formatFecha(pedido.fecha) }}
+                </div>
               </div>
-              <div class="text-caption text-grey-6">
-                {{ formatFecha(pedido.fecha) }}
-              </div>
-            </div>
-            <q-badge
-              :color="getColor(pedido.status)"
-              rounded
-              class="q-py-xs q-px-sm"
-            >
-              {{ getLabel(pedido.status) }}
-            </q-badge>
-          </div>
-
-          <!-- Divisor Ticket -->
-          <div class="ticket-divider"></div>
-
-          <!-- Lista de Items -->
-          <q-card-section class="q-py-sm col scroll" style="max-height: 200px">
-            <div
-              v-for="(d, i) in pedido.detalles"
-              :key="i"
-              class="row no-wrap items-center q-mb-sm"
-            >
-              <div
-                class="text-weight-bold q-mr-sm bg-grey-2 rounded-edges row flex-center"
-                style="width: 24px; height: 24px; font-size: 12px"
+              <q-badge
+                :color="getColor(pedido.status)"
+                rounded
+                class="q-py-xs q-px-sm text-weight-bold"
               >
-                {{ d.cantidad }}
-              </div>
+                {{ getLabel(pedido.status) }}
+              </q-badge>
+            </div>
+
+            <div class="ticket-divider"></div>
+
+            <!-- Detalles del Pedido -->
+            <q-card-section class="q-py-sm col scroll pedido-detalles">
               <div
-                class="text-body2 text-grey-9 text-weight-medium line-height-tight col"
+                v-for="(d, i) in pedido.detalles"
+                :key="i"
+                class="row no-wrap items-center q-mb-sm"
               >
-                {{ d.nombreProducto }}
+                <div
+                  class="text-weight-bold q-mr-sm bg-grey-2 rounded-edges row flex-center cantidad-badge"
+                >
+                  {{ d.cantidad }}
+                </div>
+                <div
+                  class="text-body2 text-grey-9 text-weight-medium line-height-tight col"
+                >
+                  {{ d.nombreProducto }}
+                </div>
+              </div>
+            </q-card-section>
+
+            <!-- Total y Acciones -->
+            <div class="q-pa-md mt-auto">
+              <div class="row items-center justify-between q-mb-md">
+                <div class="text-grey-7 text-caption">Total</div>
+                <div class="text-h6 text-primary text-weight-bolder">
+                  ${{ pedido.total.toFixed(2) }}
+                </div>
+              </div>
+
+              <!-- Botones de Acción -->
+              <div class="row q-gutter-xs">
+                <q-btn
+                  v-if="pedido.status === 1"
+                  class="col shadow-1"
+                  label="Preparar"
+                  color="warning"
+                  text-color="dark"
+                  icon="soup_kitchen"
+                  :disable="actualizando.has(pedido.folio)"
+                  :loading="actualizando.has(pedido.folio)"
+                  size="sm"
+                  rounded
+                  @click.stop="cambiarStatus(pedido, 2)"
+                />
+                <q-btn
+                  v-if="pedido.status === 2"
+                  class="col shadow-1"
+                  label="Listo"
+                  color="accent"
+                  icon="done_all"
+                  :disable="actualizando.has(pedido.folio)"
+                  :loading="actualizando.has(pedido.folio)"
+                  size="sm"
+                  rounded
+                  @click.stop="cambiarStatus(pedido, 3)"
+                />
+                <q-btn
+                  v-if="pedido.status === 3"
+                  class="col shadow-1"
+                  label="Entregar"
+                  color="positive"
+                  icon="local_shipping"
+                  :disable="actualizando.has(pedido.folio)"
+                  :loading="actualizando.has(pedido.folio)"
+                  size="sm"
+                  rounded
+                  @click.stop="cambiarStatus(pedido, 4)"
+                />
               </div>
             </div>
-          </q-card-section>
+          </q-card>
+        </div>
+      </template>
+    </div>
 
-          <!-- Footer Total y Acciones -->
-          <div class="q-pa-md mt-auto">
-            <div class="row items-center justify-between q-mb-md">
-              <div class="text-grey-7 is-size-7">Total</div>
-              <div class="text-h5 text-primary text-weight-bolder">
-                ${{ pedido.total.toFixed(2) }}
-              </div>
-            </div>
+    <!-- Paginación -->
+    <div
+      v-if="!loading && pedidosFiltrados.length > 0"
+      class="row justify-center q-mt-lg"
+    >
+      <q-pagination
+        v-model="paginaActual"
+        :max="totalPaginas"
+        :max-pages="5"
+        direction-links
+        boundary-links
+        color="primary"
+        active-color="primary"
+      />
+    </div>
 
-            <div class="row q-gutter-sm">
-              <!-- Botón Principal Condicional -->
-              <q-btn
-                v-if="pedido.status === 1"
-                class="col shadow-2"
-                label="Preparar"
-                color="warning"
-                text-color="dark"
-                icon="soup_kitchen"
-                :disable="actualizando.has(pedido.folio)"
-                rounded
-                @click.stop="cambiarStatus(pedido, 2)"
-              />
-              <q-btn
-                v-if="pedido.status === 2"
-                class="col shadow-2"
-                label="Listo"
-                color="accent"
-                icon="done_all"
-                :disable="actualizando.has(pedido.folio)"
-                rounded
-                @click.stop="cambiarStatus(pedido, 3)"
-              />
-              <q-btn
-                v-if="pedido.status === 3"
-                class="col shadow-2"
-                label="Entregar"
-                color="positive"
-                icon="local_shipping"
-                :disable="actualizando.has(pedido.folio)"
-                rounded
-                @click.stop="cambiarStatus(pedido, 4)"
-              />
-            </div>
-          </div>
-        </q-card>
-      </div>
-    </transition-group>
+    <!-- Sin resultados -->
+    <div
+      v-if="!loading && pedidosFiltrados.length === 0"
+      class="row justify-center q-mt-lg"
+    >
+      <q-card class="text-center q-pa-lg">
+        <q-icon name="inbox" size="64px" color="grey-6" />
+        <div class="text-h6 q-mt-md text-grey-7">No hay pedidos</div>
+        <div class="text-caption text-grey-6">
+          Intenta cambiar los filtros de búsqueda
+        </div>
+      </q-card>
+    </div>
   </q-page>
 </template>
 
@@ -251,13 +282,11 @@ const { proxy } = getCurrentInstance();
 const ventas = ref([]);
 const loading = ref(true);
 const manualLoading = ref(false);
-
-/* 🔥 ahora es por pedido */
 const actualizando = ref(new Set());
-
 const estadoFiltro = ref("ACTIVOS");
 const busqueda = ref("");
-
+const paginaActual = ref(1);
+const itemsPorPagina = 8;
 let intervalId;
 
 /* ================== FILTROS ================== */
@@ -276,19 +305,22 @@ const pedidosFiltrados = computed(() => {
 
   return ventas.value.filter((p) => {
     if (filtro && !filtro.has(p.status)) return false;
-
     if (!texto) return true;
-
-    const folio = String(p.folio).toLowerCase();
-
-    const matchFolio = folio.includes(texto);
-
-    const matchProducto = p.detalles.some((d) =>
-      d.nombreProducto.toLowerCase().includes(texto)
+    return (
+      String(p.folio).toLowerCase().includes(texto) ||
+      p.detalles.some((d) => d.nombreProducto.toLowerCase().includes(texto))
     );
-
-    return matchFolio || matchProducto;
   });
+});
+
+const totalPaginas = computed(() =>
+  Math.ceil(pedidosFiltrados.value.length / itemsPorPagina)
+);
+
+const pedidosPaginados = computed(() => {
+  const inicio = (paginaActual.value - 1) * itemsPorPagina;
+  const fin = inicio + itemsPorPagina;
+  return pedidosFiltrados.value.slice(inicio, fin);
 });
 
 /* ================== KPIS ================== */
@@ -353,17 +385,26 @@ function getLabel(s) {
 }
 
 function formatFecha(f) {
-  return new Date(f).toLocaleString("es-MX");
+  const fecha = new Date(f);
+  return fecha.toLocaleTimeString("es-MX", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 /* ================== DATA ================== */
 async function getVentas({ silent = false } = {}) {
   if (!silent) loading.value = true;
-
   try {
-    const res = await api.get("/ventas");
-    ventas.value = res.data;
-  } catch {
+    const res = await api.get("/ventas", {
+      params: {
+        _sort: "-fecha",
+        _limit: 1000,
+      },
+    });
+    ventas.value = res.data || [];
+    if (!silent) paginaActual.value = 1;
+  } catch (error) {
     if (!silent) {
       proxy.$q.notify({
         type: "negative",
@@ -378,29 +419,48 @@ async function getVentas({ silent = false } = {}) {
 async function recargaManual() {
   manualLoading.value = true;
   await getVentas({ silent: true });
+  proxy.$q.notify({
+    type: "positive",
+    message: "Datos actualizados",
+    timeout: 1500,
+  });
   manualLoading.value = false;
 }
 
-/* ================== STATUS (OPTIMIZADO) ================== */
-async function cambiarStatus(pedido, status) {
+/* ================== STATUS ================== */
+async function cambiarStatus(pedido, nuevoStatus) {
   if (actualizando.value.has(pedido.folio)) return;
 
+  clearInterval(intervalId); // Pausa auto-refresh
   actualizando.value.add(pedido.folio);
-
-  const anterior = pedido.status;
-  pedido.status = status; // ⚡ UI inmediata
+  const estadoAnterior = pedido.status;
+  pedido.status = nuevoStatus; // Optimistic update
 
   try {
-    await api.put(`/ventas/folio/${pedido.folio}/status`, { status });
-    // ❌ NO recargar toda la lista aquí
-  } catch {
-    pedido.status = anterior;
+    await api.put(`/ventas/folio/${pedido.folio}/status`, {
+      status: nuevoStatus,
+    });
+
+    const index = ventas.value.findIndex((v) => v.folio === pedido.folio);
+    if (index !== -1) ventas.value[index].status = nuevoStatus;
+
+    proxy.$q.notify({
+      type: "positive",
+      message: `Pedido actualizado a ${getLabel(nuevoStatus)}`,
+      timeout: 1500,
+    });
+  } catch (error) {
+    pedido.status = estadoAnterior;
     proxy.$q.notify({
       type: "negative",
       message: "Error al actualizar pedido",
     });
   } finally {
     actualizando.value.delete(pedido.folio);
+    // Reactivar auto-refresh
+    intervalId = setInterval(() => {
+      if (actualizando.value.size === 0) getVentas({ silent: true });
+    }, 8000);
   }
 }
 
@@ -408,17 +468,18 @@ async function cambiarStatus(pedido, status) {
 function limpiarFiltros() {
   estadoFiltro.value = "ACTIVOS";
   busqueda.value = "";
+  paginaActual.value = 1;
 }
 
 /* ================== AUTO REFRESH ================== */
 onMounted(async () => {
   await getVentas();
-
+  // Auto-refresh cada 8 segundos solo si no hay actualizaciones en progreso
   intervalId = setInterval(() => {
     if (actualizando.value.size === 0) {
       getVentas({ silent: true });
     }
-  }, 5000);
+  }, 8000);
 });
 
 onBeforeUnmount(() => {
@@ -427,21 +488,15 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/* 🎨 ESTILOS PREMIUM */
 .page-background {
-  background-color: #f8f9fa;
+  background: linear-gradient(135deg, #f5f0f2 0%, #fafafa 100%);
   min-height: 100vh;
 }
 
-/* Header con Gradiente */
 .header-card {
   border-radius: 20px;
-  background: linear-gradient(
-    135deg,
-    var(--q-primary) 0%,
-    var(--q-secondary) 100%
-  );
-  box-shadow: 0 8px 20px rgba(216, 108, 138, 0.3);
+  background: linear-gradient(135deg, #8e5a73 0%, #d68c9c 100%);
+  box-shadow: 0 10px 30px -10px rgba(142, 90, 115, 0.15);
   overflow: hidden;
   position: relative;
 }
@@ -462,20 +517,20 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
-/* KPI Cards */
 .kpi-card {
   border-radius: 16px;
-  border: none;
   background: white;
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
   height: 100%;
+  box-shadow: 0 2px 8px rgba(61, 50, 53, 0.08);
+  border: 1px solid #ebe0e3;
 }
 
 .kpi-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 30px -10px rgba(142, 90, 115, 0.15);
 }
 
 .kpi-icon-wrapper {
@@ -487,10 +542,11 @@ onBeforeUnmount(() => {
   justify-content: center;
 }
 
-/* Filtros */
 .filters-card {
   border-radius: 20px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 8px rgba(61, 50, 53, 0.08);
+  border: 1px solid #ebe0e3;
+  background: white;
 }
 
 .search-input {
@@ -498,36 +554,57 @@ onBeforeUnmount(() => {
 }
 
 .search-input:focus-within {
-  transform: scale(1.01);
-}
-
-/* Pedido Cards (Ticket Look) */
-.pedido-container {
-  perspective: 1000px;
+  box-shadow: 0 4px 12px rgba(230, 164, 180, 0.15);
 }
 
 .pedido-card {
   border-radius: 16px;
-  border: none;
   background: white;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); /* Sombra suave y difusa */
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-shadow: 0 2px 8px rgba(61, 50, 53, 0.08);
+  border: 1px solid #ebe0e3;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
   height: 100%;
   position: relative;
   overflow: hidden;
+  cursor: default;
 }
 
 .pedido-card:hover {
-  transform: translateY(-8px) scale(1.02);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
-  z-index: 10;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(61, 50, 53, 0.12);
 }
 
 .pedido-header {
   padding: 16px;
   position: relative;
+  background: white;
+}
+
+.pedido-detalles {
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.pedido-detalles::-webkit-scrollbar {
+  width: 4px;
+}
+
+.pedido-detalles::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pedido-detalles::-webkit-scrollbar-thumb {
+  background: #d4af37;
+  border-radius: 2px;
+}
+
+.cantidad-badge {
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+  flex-shrink: 0;
 }
 
 .ticket-divider {
@@ -537,34 +614,54 @@ onBeforeUnmount(() => {
   margin: 10px 0;
 }
 
-/* Estados de Pedido - Bordes y Acentos */
 .border-grey-6 {
-  border-left: 5px solid var(--q-grey-6);
-}
-.border-secondary {
-  border-left: 5px solid var(--q-secondary);
-}
-.border-warning {
-  border-left: 5px solid var(--q-warning);
-}
-.border-accent {
-  border-left: 5px solid var(--q-accent);
-}
-.border-positive {
-  border-left: 5px solid var(--q-positive);
-}
-.border-negative {
-  border-left: 5px solid var(--q-negative);
+  border-left: 5px solid #9e8b8f;
 }
 
-/* Transiciones de lista */
-.list-enter-active,
-.list-leave-active {
-  transition: all 0.4s ease;
+.border-secondary {
+  border-left: 5px solid #8e5a73;
 }
-.list-enter-from,
-.list-leave-to {
-  opacity: 0;
-  transform: translateY(20px);
+
+.border-warning {
+  border-left: 5px solid #e3b063;
+}
+
+.border-accent {
+  border-left: 5px solid #d4af37;
+}
+
+.border-positive {
+  border-left: 5px solid #6b9e78;
+}
+
+.border-negative {
+  border-left: 5px solid #c85a5a;
+}
+
+/* Responsive */
+@media (max-width: 599px) {
+  .pedido-card {
+    min-height: 380px;
+  }
+
+  .pedido-detalles {
+    max-height: 150px;
+  }
+
+  .search-input {
+    width: 100% !important;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1023px) {
+  .pedido-card {
+    min-height: 360px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pedido-card {
+    min-height: 340px;
+  }
 }
 </style>

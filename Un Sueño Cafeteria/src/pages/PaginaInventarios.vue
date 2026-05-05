@@ -1,5 +1,13 @@
 <template>
   <q-page class="q-pa-md">
+    <!-- LOADING -->
+    <q-inner-loading :showing="loading" class="z-top">
+      <q-spinner color="primary" size="60px" />
+      <div class="text-primary q-mt-md text-weight-bold">
+        Cargando productos...
+      </div>
+    </q-inner-loading>
+
     <q-card class="q-pa-lg shadow-10" style="max-width: 600px; margin: auto">
       <q-card-section class="text-h6 text-center text-primary text-weight-bold">
         Registrar Compra
@@ -120,6 +128,7 @@ const form = ref({
 });
 
 // Lista de productos (traída del backend)
+const loading = ref(true);
 const productos = ref([]);
 
 // Cálculo automático
@@ -133,6 +142,7 @@ const total = computed(() =>
 
 // Cargar productos al iniciar
 onMounted(async () => {
+  loading.value = true;
   try {
     const res = await axios.get(
       "https://comandasleadto.duckdns.org/api/productos"
@@ -140,6 +150,8 @@ onMounted(async () => {
     productos.value = res.data;
   } catch (err) {
     $q.notify({ type: "negative", message: "Error al cargar productos" });
+  } finally {
+    loading.value = false;
   }
 });
 

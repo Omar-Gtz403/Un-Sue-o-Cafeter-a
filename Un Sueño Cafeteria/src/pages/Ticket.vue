@@ -25,53 +25,58 @@
       />
     </div>
 
-    <!-- TICKET CARD -->
+    <!-- TICKET -->
     <div
       v-if="!loading && !error"
-      class="ticket-container full-width flex flex-center"
+      class="ticket-container full-width flex flex-center column"
     >
-      <div
-        ref="ticketCard"
-        class="ticket-card bg-white shadow-card relative-position overflow-hidden"
-      >
-        <!-- Brand Header -->
+      <div ref="ticketCard" class="ticket-card bg-white shadow-card">
+        <!-- HEADER -->
         <div
-          class="ticket-header bg-primary text-white text-center q-py-lg q-px-md relative-position"
+          class="ticket-header bg-primary text-white text-center q-py-lg q-px-md"
         >
-          <div class="absolute-bottom-left full-width jagged-border"></div>
           <q-avatar size="64px" class="bg-white shadow-sm q-mb-sm">
             <img src="../assets/logo.jpg" class="padding-xs" />
           </q-avatar>
+
           <div class="text-h5 text-weight-bold">Un Sueño</div>
           <div class="text-caption opacity-80">Cafetería & Restaurante</div>
         </div>
 
+        <!-- BODY -->
         <div class="q-pa-lg">
-          <!-- Meta Info -->
-          <div
-            class="row items-center justify-between q-mb-lg text-grey-7 text-caption"
-          >
-            <div class="column">
-              <span class="text-uppercase tracking-wider">Folio</span>
-              <span class="text-body1 text-dark text-weight-bold font-mono"
-                >#{{ folio }}</span
-              >
+          <!-- INFO ESTABLECIMIENTO -->
+          <div class="text-center text-caption text-grey-7 q-mb-lg">
+            <div>Calle Berriozábal No. 51, MZ 004</div>
+            <div>Col. San Javier, Tlalnepantla, Méx.</div>
+            <div class="text-secondary">📞 +52 55 3573 0336</div>
+          </div>
+
+          <!-- META -->
+          <div class="row justify-between q-mb-lg text-caption text-grey-7">
+            <div>
+              <div class="text-uppercase tracking-wider">Folio</div>
+              <div class="font-mono text-dark text-weight-bold">
+                #{{ folio }}
+              </div>
             </div>
-            <div class="column text-right">
-              <span class="text-uppercase tracking-wider">Fecha</span>
-              <span class="text-body2 text-dark">{{ fechaPedido }}</span>
+
+            <div class="text-right">
+              <div class="text-uppercase tracking-wider">Fecha</div>
+              <div class="text-dark">{{ fechaPedido }}</div>
             </div>
           </div>
 
           <q-separator class="q-mb-md" />
 
-          <!-- Product List -->
+          <!-- PRODUCTOS -->
           <div class="q-mb-lg">
             <div
               class="text-caption text-uppercase text-grey-6 q-mb-sm tracking-wide"
             >
               Detalle de Consumo
             </div>
+
             <div
               v-for="item in productos"
               :key="item.nombreProducto"
@@ -81,11 +86,16 @@
                 <div class="text-body2 text-weight-bold text-dark">
                   {{ item.nombreProducto }}
                 </div>
-                <div class="text-caption text-secondary">
-                  x{{ item.cantidad }} pieza(s)
+                <div class="text-caption text-grey-6">
+                  {{ item.cantidad }} x ${{
+                    Number(item.precioUnitario).toFixed(2)
+                  }}
                 </div>
               </div>
-              <div class="col-4 text-right text-body2 text-weight-medium">
+
+              <div
+                class="col-4 text-right text-body2 text-weight-medium text-dark"
+              >
                 ${{
                   (Number(item.precioUnitario) * Number(item.cantidad)).toFixed(
                     2
@@ -95,21 +105,19 @@
             </div>
           </div>
 
-          <!-- Total -->
-          <div
-            class="row justify-between items-center bg-grey-1 q-pa-md rounded-borders q-mb-lg"
-          >
-            <div class="text-body1 text-grey-8">Total a Pagar</div>
-            <div class="text-h4 text-primary text-weight-bold">
-              ${{ total.toFixed(2) }}
+          <!-- TOTAL -->
+          <div class="total-box q-pa-md q-mb-lg">
+            <div class="row justify-between items-center">
+              <div class="text-body1 text-grey-8">Total a pagar</div>
+              <div class="text-h4 text-primary text-weight-bold">
+                ${{ total.toFixed(2) }}
+              </div>
             </div>
           </div>
 
-          <!-- QR Section -->
+          <!-- QR -->
           <div class="text-center q-mb-md">
-            <div
-              class="qr-wrapper q-pa-sm bg-white shadow-sm inline-block rounded-borders border-grey"
-            >
+            <div class="qr-wrapper inline-block q-pa-sm">
               <qrcode-vue
                 :value="qrValue"
                 :size="140"
@@ -122,40 +130,42 @@
             </div>
           </div>
 
-          <div class="text-center text-xs text-grey-4 q-mt-lg">
-            Gracias por tu preferencia
+          <!-- FOOTER -->
+          <div class="text-xs text-grey-6 text-center q-mt-lg">
+            Este ticket es comprobante de compra.<br />
+            Conserva tu folio para cualquier aclaración.
+          </div>
+
+          <div class="text-center text-xs text-grey-4 q-mt-sm">
+            Gracias por tu preferencia ✨
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- ACTIONS FAB -->
-    <div
-      v-if="!loading && !error"
-      class="fixed-bottom q-pa-md row justify-center q-gutter-x-md z-max glass-panel full-width"
-    >
-      <q-btn
-        color="dark"
-        icon="download"
-        label="Guardar Imagen"
-        unelevated
-        rounded
-        class="col-auto"
-        @click="descargarTicket"
-      />
-      <q-btn
-        color="secondary"
-        icon="visibility"
-        label="Ver Estatus"
-        outline
-        rounded
-        class="col-auto bg-white"
-        :to="{ path: '/status', query: { folio } }"
-      />
+      <!-- ACTIONS -->
+      <div class="ticket-actions q-mt-md">
+        <q-btn
+          color="dark"
+          icon="download"
+          label="Guardar Imagen"
+          unelevated
+          rounded
+          @click="descargarTicket"
+        />
+
+        <q-btn
+          color="secondary"
+          icon="visibility"
+          label="Ver Estatus"
+          outline
+          rounded
+          class="bg-white"
+          :to="{ path: '/status', query: { folio } }"
+        />
+      </div>
     </div>
   </q-page>
 </template>
-
 <script>
 import { ref, onMounted, computed } from "vue";
 import { useRoute } from "vue-router";
@@ -188,33 +198,11 @@ export default {
       loading.value = true;
       error.value = "";
 
-      if (!folio.value) {
-        error.value = "Folio inválido o inexistente.";
-        loading.value = false;
-        return;
-      }
-
       try {
-        const res = await api.get(`/ventas/folio/${folio.value}`);
-
-        if (!res.data || [0, 5].includes(res.data.status)) {
-          error.value = "El pedido no está disponible.";
-          loading.value = false;
-          return;
-        }
-
         const detalles = await api.get(`/ventas/folio/${folio.value}/detalles`);
-
-        if (!detalles.data.length) {
-          error.value = "No se encontraron productos.";
-          loading.value = false;
-          return;
-        }
-
         productos.value = detalles.data;
 
-        // Validar fecha
-        const d = new Date(detalles.data[0].fecha || new Date());
+        const d = new Date(detalles.data[0]?.fecha || new Date());
         fechaPedido.value =
           d.toLocaleDateString("es-MX") +
           " " +
@@ -222,8 +210,7 @@ export default {
             hour: "2-digit",
             minute: "2-digit",
           });
-      } catch (err) {
-        console.error(err);
+      } catch {
         error.value = "No se pudo cargar el pedido.";
       } finally {
         loading.value = false;
@@ -231,12 +218,10 @@ export default {
     };
 
     const descargarTicket = async () => {
-      if (!ticketCard.value) return;
-
       const canvas = await html2canvas(ticketCard.value, {
         scale: 2,
         backgroundColor: "#fff",
-        useCORS: true, // Important for images
+        useCORS: true,
       });
 
       const link = document.createElement("a");
@@ -261,35 +246,45 @@ export default {
   },
 };
 </script>
-
 <style scoped lang="scss">
 .ticket-container {
-  padding-bottom: 100px; // Space for fixed actions
+  width: 100%;
 }
 
 .ticket-card {
   width: 100%;
   max-width: 400px;
-  border-radius: 20px;
+  border-radius: $card-border-radius;
 }
 
 .ticket-header {
-  border-radius: 0 0 40% 40% / 0 0 10% 10%; // Subtle curve
-  padding-bottom: 32px;
+  border-radius: 0 0 24px 24px;
+}
+
+.ticket-actions {
+  max-width: 400px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
 }
 
 .padding-xs {
   padding: 4px;
 }
+
 .opacity-80 {
   opacity: 0.8;
 }
+
 .tracking-wide {
   letter-spacing: 0.05em;
 }
+
 .tracking-wider {
   letter-spacing: 0.1em;
 }
+
 .font-mono {
   font-family: "Courier New", Courier, monospace;
 }
@@ -301,18 +296,14 @@ export default {
   }
 }
 
-.border-grey {
+.total-box {
+  background: $grey-2;
+  border-radius: 14px;
+}
+
+.qr-wrapper {
   border: 1px solid $grey-3;
-}
-
-.rounded-borders {
-  border-radius: 12px;
-}
-
-.glass-panel {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(10px);
-  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 14px;
 }
 
 .text-xs {
